@@ -2,12 +2,11 @@ import { useState } from "react";
 
 const MAX_CONTENT_LENGTH = 250;
 
-// Hàm khử trùng và chuẩn hóa chuỗi đầu vào
 function sanitizeText(rawText) {
   return rawText
-    .replace(/<[^>]*>/g, "")   // Loại bỏ thẻ HTML thô (vd: <script>, <b>)
-    .replace(/[ \t]+/g, " ")   // Gộp nhiều dấu cách liên tiếp thành 1 dấu cách
-    .trim();                   // Xóa khoảng trắng dư ở đầu và cuối
+    .replace(/<[^>]*>/g, "")
+    .replace(/[ \t]+/g, " ")
+    .trim();
 }
 
 function CreatePostForm({ onAddPost }) {
@@ -36,28 +35,24 @@ function CreatePostForm({ onAddPost }) {
     return nextErrors;
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
 
-    // Bước 1: Khử trùng dữ liệu trước khi kiểm tra
     const cleanAuthor = sanitizeText(author);
     const cleanContent = sanitizeText(content);
 
-    // Bước 2: Xác thực dữ liệu sạch
     const validationErrors = validateForm(cleanAuthor, cleanContent);
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
       return;
     }
 
-    // Bước 3: Truyền dữ liệu hợp lệ lên component cha (App)
-    onAddPost({
+    await onAddPost({
       author: cleanAuthor,
       topic,
       content: cleanContent,
     });
 
-    // Bước 4: Đặt lại form về trạng thái ban đầu
     setAuthor("");
     setTopic("React");
     setContent("");
@@ -94,6 +89,7 @@ function CreatePostForm({ onAddPost }) {
             <option value="JavaScript">JavaScript</option>
             <option value="UI/UX">UI/UX</option>
             <option value="Chia sẻ học tập">Chia sẻ học tập</option>
+            <option value="Công nghệ">Công nghệ</option>
           </select>
         </div>
 
